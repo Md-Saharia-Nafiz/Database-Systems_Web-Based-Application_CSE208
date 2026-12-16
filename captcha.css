@@ -1,0 +1,203 @@
+/* =========================================================
+   BloodLink – "I'm not a robot" security verification gate
+   (self-contained; does not affect the rest of the site)
+   ========================================================= */
+
+/* Hide the site until verification passes (prevents flash) */
+body:not(.blc-ok) > *:not(#blc-gate) { visibility: hidden !important; }
+body.blc-lock { overflow: hidden !important; }
+
+#blc-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow-y: auto;
+  background: radial-gradient(circle at 20% 10%, #fbf1f3 0%, #f4e9ec 55%, #efe2e6 100%);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", sans-serif;
+  color: #241a1a;
+  color-scheme: light;
+  transition: opacity .45s ease, visibility .45s ease;
+}
+#blc-gate.blc-hide { opacity: 0; visibility: hidden; }
+#blc-gate * { box-sizing: border-box; }
+
+.blc-card {
+  width: 100%;
+  max-width: 470px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 34px 30px 26px;
+  box-shadow: 0 18px 50px rgba(120, 30, 50, .10), 0 2px 8px rgba(120, 30, 50, .05);
+  text-align: center;
+  animation: blc-in .5s ease both;
+}
+
+.blc-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+.blc-brand svg { width: 32px; height: 42px; flex: none; }
+.blc-brand span {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -.5px;
+  color: #a51f3c;
+}
+.blc-sub {
+  font-size: 14px;
+  letter-spacing: .6px;
+  color: #7a7f93;
+  text-transform: uppercase;
+  margin: 0 0 22px;
+}
+
+.blc-box {
+  border: 1px solid #e3dfe3;
+  border-radius: 16px;
+  padding: 24px 22px 22px;
+  text-align: left;
+}
+
+.blc-head { display: flex; align-items: center; gap: 14px; }
+.blc-shield {
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  background: #e6f5ec;
+  color: #1b7f4f;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 700;
+  flex: none;
+}
+.blc-head h2 { margin: 0; font-size: 20px; font-weight: 700; color: #1d1717; }
+.blc-head p  { margin: 2px 0 0; font-size: 13px; color: #6b6262; }
+
+.blc-text {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: #5d5555;
+  margin: 18px 0 24px;
+}
+
+/* checkbox row */
+.blc-check {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 16px;
+  border: 1px solid #dcd8dd;
+  border-radius: 10px;
+  background: #fafafa;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.blc-check:hover { border-color: #c9c3c9; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.blc-check input { position: absolute; opacity: 0; pointer-events: none; }
+.blc-tick {
+  width: 26px; height: 26px;
+  border: 2px solid #8a8790;
+  border-radius: 4px;
+  background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 18px; font-weight: 700; line-height: 1;
+  flex: none;
+  transition: all .2s ease;
+}
+.blc-tick::after { content: "✓"; transform: scale(0); transition: transform .2s ease; }
+.blc-check input:checked + .blc-tick { background: #1b7f4f; border-color: #1b7f4f; }
+.blc-check input:checked + .blc-tick::after { transform: scale(1); }
+.blc-check input:focus-visible + .blc-tick { outline: 3px solid rgba(165,31,60,.25); outline-offset: 2px; }
+.blc-check .blc-lbl { flex: 1; font-size: 16px; font-weight: 600; color: #1d1717; padding-left: 20px; }
+.blc-check .blc-sec { font-size: 11px; font-weight: 600; color: #6b6262; }
+
+/* math challenge */
+.blc-math {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height .45s ease, opacity .35s ease, margin .35s ease;
+}
+.blc-math.blc-open { max-height: 260px; opacity: 1; margin-top: 26px; }
+
+.blc-mrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.blc-mrow b { display: block; font-size: 14px; color: #1d1717; }
+.blc-mrow small { display: block; font-size: 12px; color: #6b6262; }
+.blc-q {
+  min-width: 92px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: #fde7e7;
+  color: #b3141c;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-align: center;
+  font-family: Georgia, "Times New Roman", serif;
+  white-space: nowrap;
+}
+.blc-q.blc-new { animation: blc-pop .35s ease; }
+
+.blc-input {
+  width: 100%;
+  padding: 14px 14px;
+  font-size: 16px;
+  border: 2px solid #2a2326;
+  border-radius: 10px;
+  outline: none;
+  color: #1d1717;
+  background: #fff;
+  font-family: inherit;
+}
+.blc-input:focus { border-color: #a51f3c; box-shadow: 0 0 0 3px rgba(165,31,60,.12); }
+.blc-input.blc-bad { border-color: #c4161c; animation: blc-shake .4s ease; }
+
+.blc-msg { min-height: 20px; margin: 8px 2px 0; font-size: 13px; font-weight: 600; }
+.blc-msg.err { color: #c4161c; }
+.blc-msg.ok  { color: #1b7f4f; }
+
+/* button */
+.blc-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 15px;
+  border: 0;
+  border-radius: 8px;
+  background: #a51f3c;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .2s, transform .1s, opacity .2s;
+}
+.blc-btn:hover:not(:disabled) { background: #8e1832; }
+.blc-btn:active:not(:disabled) { transform: translateY(1px); }
+.blc-btn:disabled { background: #d4949f; cursor: not-allowed; }
+.blc-btn.blc-done { background: #1b7f4f; }
+
+.blc-foot { margin: 22px 0 10px; font-size: 12px; color: #6b6262; }
+.blc-back {
+  font-size: 14px; font-weight: 700; color: #a51f3c;
+  text-decoration: none; background: none; border: 0; cursor: pointer; font-family: inherit;
+}
+.blc-back:hover { text-decoration: underline; }
+
+@keyframes blc-in    { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes blc-pop   { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes blc-shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+@media (max-width: 480px) {
+  .blc-card { padding: 26px 18px 20px; }
+  .blc-box  { padding: 20px 16px; }
+  .blc-brand span { font-size: 28px; }
+  .blc-check .blc-lbl { padding-left: 6px; }
+}
